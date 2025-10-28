@@ -28,17 +28,17 @@ function App() {
     }
     try {
       const res = await axios.post("http://localhost:5000/shorten", { longUrl });
-      const shortId = res.data.shortUrl.split("/").pop(); // Extract the ID
-      const displayUrl = `https://short.ly/${shortId}`; // Pretty display URL
-      const actualUrl = res.data.shortUrl; // Actual working URL
+      const shortId = res.data.shortUrl.split("/").pop(); 
+      const displayUrl = `https://short.ly/${shortId}`; 
+      const actualUrl = res.data.shortUrl; 
 
-      setShortUrl(displayUrl); // Display the pretty version
-      setActualShortUrl(actualUrl); // Store the working URL
+      setShortUrl(displayUrl); 
+      setActualShortUrl(actualUrl); 
 
       const newHistoryItem = {
         original: longUrl,
         shortDisplay: displayUrl,
-        shortActual: actualUrl, // Store actual URL for clicking
+        shortActual: actualUrl, 
       };
 
       const updatedHistory = [newHistoryItem, ...history];
