@@ -5,6 +5,7 @@ import "./App.css";
 function App() {
   const [longUrl, setLongUrl] = useState("");
   const [shortUrl, setShortUrl] = useState("");
+  const [actualShortUrl, setActualShortUrl] = useState(""); // Add this for the working URL
   const [history, setHistory] = useState(() => {
     const saved = localStorage.getItem("urlHistory");
     return saved ? JSON.parse(saved) : [];
@@ -19,23 +20,25 @@ function App() {
     onConfirm: null,
   });
 
-  // Shorten URL
-  const handleShorten = async () => {
+   // Shorten URL
+   const handleShorten = async () => {
     if (!longUrl.trim()) {
       showModal("Please enter a URL", null);
       return;
     }
     try {
       const res = await axios.post("http://localhost:5000/shorten", { longUrl });
-      const urlPath = res.data.shortUrl.split("/").pop();
-      const displayUrl = `https://short.ly/${urlPath}`;
+      const shortId = res.data.shortUrl.split("/").pop(); // Extract the ID
+      const displayUrl = `https://short.ly/${shortId}`; // Pretty display URL
+      const actualUrl = res.data.shortUrl; // Actual working URL
 
-      setShortUrl(displayUrl);
+      setShortUrl(displayUrl); // Display the pretty version
+      setActualShortUrl(actualUrl); // Store the working URL
 
       const newHistoryItem = {
         original: longUrl,
         shortDisplay: displayUrl,
-        shortActual: res.data.shortUrl,
+        shortActual: actualUrl, // Store actual URL for clicking
       };
 
       const updatedHistory = [newHistoryItem, ...history];
@@ -179,7 +182,7 @@ function App() {
         {shortUrl && (
           <div className="result">
             <p>Shortened URL:</p>
-            <a href={shortUrl} target="_blank" rel="noopener noreferrer">
+            <a href={actualShortUrl} target="_blank" rel="noopener noreferrer">
               {shortUrl}
             </a>
             <button className="copy-btn" onClick={() => handleCopy(shortUrl)}>
